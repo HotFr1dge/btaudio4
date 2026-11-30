@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> `alexutzusoft` will be less active on this project for the time being — bugs will still be fixed every few weeks. Support for newer firmware versions will be added once the dev has access to a jailbreak on the latest firmware.
+
 # PS4 Bluetooth Audio (**any** firmware)
 
 Homebrew for a **jailbroken PS4** running GoldHEN. Sends game audio from the console's built-in Bluetooth radio straight to Bluetooth Classic headphones—no dongle or PC in the audio path. Output only (no microphone).
