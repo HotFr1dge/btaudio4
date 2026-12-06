@@ -115,6 +115,7 @@ jobs:
           if-no-files-found: error
           path: |
             build/BTAudio4-${{ steps.version.outputs.version }}.bin
+            build/BTAudio4-${{ steps.version.outputs.version }}.elf
             build/BTAudio4-${{ steps.version.outputs.version }}.pkg
 
       - name: Create GitHub Release
@@ -126,4 +127,5 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             build/BTAudio4-${{ steps.version.outputs.version }}.bin
+            build/BTAudio4-${{ steps.version.outputs.version }}.elf
             build/BTAudio4-${{ steps.version.outputs.version }}.pkg

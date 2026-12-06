@@ -50,4 +50,6 @@ done
 script="$BTA_ROOT/src/payload/payload.ld"
 "$BTA_LINKER" -T "$script" "${objects[@]}" -o "$build/BTA-Audio.debug.elf"
 "$BTA_LINKER" --oformat=binary -T "$script" "${objects[@]}" -o "$BTA_ROOT/build/BTAudio4-$BTA_VER.bin"
-echo "Built build/BTAudio4-$BTA_VER.bin"
+"$BTA_LINKER" -pie --no-dynamic-linker -z max-page-size=0x4000 -z common-page-size=0x4000 -T "$script" "${objects[@]}" -o "$build/BTA-Audio.pie.elf"
+"$BTA_STRIP" --strip-all -o "$BTA_ROOT/build/BTAudio4-$BTA_VER.elf" "$build/BTA-Audio.pie.elf"
+echo "Built build/BTAudio4-$BTA_VER.bin and build/BTAudio4-$BTA_VER.elf"

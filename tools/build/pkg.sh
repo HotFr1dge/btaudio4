@@ -41,9 +41,9 @@ else
 fi
 sfo_ver=$(printf '%02d.%02d' "$((10#$ver_major))" "$minor")
 
-payload_bin="$BTA_ROOT/build/BTAudio4-$BTA_VER.bin"
-if [[ ! -f "$payload_bin" ]]; then
-    echo "Missing build/BTAudio4-$BTA_VER.bin; run tools/build/payload.sh first." >&2
+payload_elf="$BTA_ROOT/build/BTAudio4-$BTA_VER.elf"
+if [[ ! -f "$payload_elf" ]]; then
+    echo "Missing build/BTAudio4-$BTA_VER.elf; run tools/build/payload.sh first." >&2
     exit 1
 fi
 
@@ -77,7 +77,7 @@ cp -f "$sdk/samples/hello_world/sce_sys/about/right.sprx" "$pkg/sce_sys/about/ri
 for module in libc.prx libSceFios2.prx; do
     cp -f "$sdk/samples/hello_world/sce_module/$module" "$pkg/sce_module/$module"
 done
-cp -f "$payload_bin" "$pkg/assets/BTA-Audio.bin"
+cp -f "$payload_elf" "$pkg/assets/BTA-Audio.elf"
 
 sfo="$pkg/sce_sys/param.sfo"
 tool="$bin/PkgTool.Core"
@@ -104,7 +104,7 @@ done
 (
     cd "$pkg"
     "$bin/create-gp4" -out package.gp4 --content-id=IV0000-BTAD00001_00-BTAUDIO000000001 \
-        --files 'eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/pic1.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx assets/BTA-Audio.bin'
+        --files 'eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/pic1.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx assets/BTA-Audio.elf'
     "$tool" pkg_build package.gp4 "$out"
 )
 

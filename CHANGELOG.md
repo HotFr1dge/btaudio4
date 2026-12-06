@@ -1,8 +1,20 @@
 # Changelog
 
-All notable changes and commits for **BTAudio4**, ordered reverse-chronologically. Tagged releases (`vX.Y.Z` / `vX.Y`) and untagged commits share the same timeline and are explicitly distinguished.
+All notable changes and commits for **BTAudio4**, ordered reverse-chronologically. The timeline includes upcoming releases, tagged releases (`vX.Y.Z` / `vX.Y`), and untagged commits.
 
 ---
+
+## [v2.0.1] *(unreleased)*
+
+- Added a 16 KiB-aligned PIE ELF payload for GoldHEN PayLoader and `elfldr` to address the “invalid payload format” error on PS4 firmware 11.50. Windows and Linux builds produce both `BTAudio4-2.0.1.elf` and `BTAudio4-2.0.1.bin`, and GitHub Actions includes both in its build and release artifacts. The home-screen PKG bundles and loads `BTA-Audio.elf`.
+- Updated Bluetooth kernel signature matching on PS4 firmware 11.50 to recognize more variants of the connection acceptance and command handling routines.
+- Updated the deployment examples and GoldHEN AutoRun default to use the v2.0.1 flat binary.
+
+### Commit — 2026-11-30 *(untagged)*
+
+*Commit: `Added maintenance notice to README`*
+
+- Announced a slower maintenance cadence, with continued bug fixes and newer firmware support dependent on access to a jailbreak for that firmware.
 
 ## [v2.0.0] — 2026-11-22
 - **ASRC DSP pipeline & audio presets**: Added `src/common/audio_dsp.h` with 4-point Catmull-Rom cubic Hermite adaptive resampling (`bta_asrc_update`/`bta_dsp_process`), perceptual squared volume curve (`bta_target_gain`), TPDF dithering, and overflow crossfades (`bta_dsp_capture_xfade`). Added three live-switchable presets (**Low latency**, **Balanced**, **High stability**) persisted to `/data/bta_audio/preset.bin` via `POST /api/preset/{0..2}`, cycled with the **TouchPad** button in `src/app/main.c`/`ui.h` and selectable in `web.html`.

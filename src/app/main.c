@@ -337,7 +337,7 @@ static int read_payload_version(char*version,size_t cap){
 }
 
 static int load_bundled_payload(void){
- int f=sceKernelOpen("/app0/assets/BTA-Audio.bin",0,0);
+ int f=sceKernelOpen("/app0/assets/BTA-Audio.elf",0,0);
  if(f<0){char m[96];snprintf(m,sizeof(m),"start: bundled payload open rc=0x%x",f);logline(m);set_notice("Bundled audio payload not found.");return -1;}
  long n=0;
  size_t used=0;

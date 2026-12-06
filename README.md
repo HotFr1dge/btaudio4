@@ -13,9 +13,9 @@ Requirements: jailbroken PS4, **GoldHEN** with **FTP (port 2121)** and **BinLoad
 
 ### Option A: Home-screen app (PKG)
 
-`BTAudio4-2.0.0.pkg` installs **BTAudio4** (`BTAD00001`) and bundles the payload.
+`BTAudio4-2.0.1.pkg` installs **BTAudio4** (`BTAD00001`) and bundles the payload.
 
-1. Copy `BTAudio4-2.0.0.pkg` to `/data/pkg/BTAudio4-2.0.0.pkg` via FTP (or install from USB).
+1. Copy `BTAudio4-2.0.1.pkg` to `/data/pkg/BTAudio4-2.0.1.pkg` via FTP (or install from USB).
 2. On the PS4, open **GoldHEN → Debug Settings → Package Installer** and install the PKG. If asked whether you want to continue installing, select **Yes**.
 3. Ensure **BinLoader (port 9090)** is enabled, then launch **Bluetooth Audio** from the home screen.
 
@@ -28,13 +28,13 @@ The payload checks GitHub for release metadata at startup and every minute, and 
 Send the flat payload directly from your PC (do not open a bare connection to port 9090, as BinLoader only accepts one payload per jailbreak):
 
 ```powershell
-python tools/deploy/payload.py build/BTAudio4-2.0.0.bin --host <PS4_IP> --connect
+python tools/deploy/payload.py build/BTAudio4-2.0.1.bin --host <PS4_IP> --connect
 ```
 
 Optional GoldHEN AutoRun install:
 
 ```powershell
-python tools/deploy/autorun.py --host <PS4_IP> --payload build/BTAudio4-2.0.0.bin
+python tools/deploy/autorun.py --host <PS4_IP> --payload build/BTAudio4-2.0.1.bin
 python tools/deploy/autorun.py --host <PS4_IP> --disable-autorun   # undo
 ```
 
@@ -112,8 +112,9 @@ To help diagnose Bluetooth, kernel-offset, and audio-stuttering issues across di
 
 | Path | Description |
 |---|---|
-| `build/BTAudio4-2.0.0.pkg` | Built home-screen PKG (bundles `BTA-Audio.bin`) |
-| `build/BTAudio4-2.0.0.bin` | Built flat payload |
+| `build/BTAudio4-2.0.1.pkg` | Built home-screen PKG (bundles `BTA-Audio.elf`) |
+| `build/BTAudio4-2.0.1.elf` | Built PIE ELF payload (GoldHEN PayLoader / `elfldr`) |
+| `build/BTAudio4-2.0.1.bin` | Built flat payload (raw binary loaders) |
 | `src/app/` | OpenOrbis home-screen app source and PC UI harness |
 | `src/assets/` | Asset generator (`generate.py`) and font/SVG sources (`art/`) |
 | `src/common/` | Shared C headers (protocol, version, UID, announcements) |
@@ -129,15 +130,15 @@ Requires Python 3.10 or newer (`pillow` and `resvg-py==0.5.0`), LLVM (`clang` / 
 ```powershell
 # Windows
 python -m pip install pillow resvg-py==0.5.0
-powershell -ExecutionPolicy Bypass -File tools/build/payload.ps1      # builds build/BTAudio4-2.0.0.bin
-powershell -ExecutionPolicy Bypass -File tools/build/pkg.ps1          # builds build/BTAudio4-2.0.0.pkg
+powershell -ExecutionPolicy Bypass -File tools/build/payload.ps1      # builds build/BTAudio4-2.0.1.bin and .elf
+powershell -ExecutionPolicy Bypass -File tools/build/pkg.ps1          # builds build/BTAudio4-2.0.1.pkg
 ```
 
 ```bash
 # Linux
 python3 -m pip install pillow resvg-py==0.5.0
-./tools/build/payload.sh                                              # builds build/BTAudio4-2.0.0.bin
-./tools/build/pkg.sh                                                  # builds build/BTAudio4-2.0.0.pkg
+./tools/build/payload.sh                                              # builds build/BTAudio4-2.0.1.bin and .elf
+./tools/build/pkg.sh                                                  # builds build/BTAudio4-2.0.1.pkg
 ```
 
 ## Credits & Licenses

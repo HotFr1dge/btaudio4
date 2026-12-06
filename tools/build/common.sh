@@ -32,6 +32,7 @@ bta_find_bin() {
 bta_init_toolchain() {
     BTA_CLANG="$(bta_find_bin "${CLANG:-}" "$BTA_WORKSPACE/toolchain/llvm/bin/clang" clang)"
     BTA_LINKER="$(bta_find_bin "${LD_LLD:-}" "$BTA_WORKSPACE/toolchain/llvm/bin/ld.lld" ld.lld)"
+    BTA_STRIP="$(bta_find_bin "${LLVM_STRIP:-}" "$BTA_WORKSPACE/toolchain/llvm/bin/llvm-strip" llvm-strip)"
     BTA_PYTHON="$(bta_find_bin "${PYTHON:-}" "" python3 python)"
 }
 

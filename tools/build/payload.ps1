@@ -3,6 +3,7 @@ $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $workspace = Split-Path -Parent $root
 $clang = Join-Path $workspace 'toolchain/llvm/bin/clang.exe'
 $linker = Join-Path $workspace 'toolchain/llvm/bin/ld.lld.exe'
+$strip = Join-Path $workspace 'toolchain/llvm/bin/llvm-strip.exe'
 $build = Join-Path $root 'build/bta-app'
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 $verMatch = [regex]::Match((Get-Content -Raw (Join-Path $root 'src/common/version.h')), '#define\s+BTA_VERSION\s+"([^"]+)"')
@@ -41,4 +42,9 @@ $script = Join-Path $root 'src/payload/payload.ld'
 if ($LASTEXITCODE) { throw 'ELF link failed' }
 & $linker --oformat=binary -T $script @objects -o (Join-Path $root "build/BTAudio4-$ver.bin")
 if ($LASTEXITCODE) { throw 'Binary link failed' }
-Write-Output "Built build/BTAudio4-$ver.bin"
+$pieElf = Join-Path $build 'BTA-Audio.pie.elf'
+& $linker -pie --no-dynamic-linker -z max-page-size=0x4000 -z common-page-size=0x4000 -T $script @objects -o $pieElf
+if ($LASTEXITCODE) { throw 'PIE ELF link failed' }
+& $strip --strip-all -o (Join-Path $root "build/BTAudio4-$ver.elf") $pieElf
+if ($LASTEXITCODE) { throw 'llvm-strip failed' }
+Write-Output "Built build/BTAudio4-$ver.bin and build/BTAudio4-$ver.elf"
