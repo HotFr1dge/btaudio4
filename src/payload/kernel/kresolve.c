@@ -748,10 +748,13 @@ static int resolve_cache_and_bounds(u64 bt_start, u64 bt_len, struct bt_koff *ou
 }
 
 static u64 resolve_ctx_ptr(u64 bt_start, u64 bt_len, const struct kr_range *ro, u32 n_ro, struct bt_koff *out) {
-    static const s16 store_pat[] = {
+    /* Anchor: `mov edx, 0x101` followed by the context-alloc `call`. */
+    static const s16 anchor_pat[] = {
         0xba, 0x01, 0x01, 0x00, 0x00,
-        0xe8, -1, -1, -1, -1,
-        0x48, 0x85, 0xc0,
+        0xe8, -1, -1, -1, -1
+    };
+    /* Context global store: `mov [rip+disp32], rax`. */
+    static const s16 store_pat[] = {
         0x48, 0x89, 0x05, -1, -1, -1, -1
     };
     u64 bt_end = bt_start + bt_len;
@@ -761,13 +764,26 @@ static u64 resolve_ctx_ptr(u64 bt_start, u64 bt_len, const struct kr_range *ro, 
     u64 ref_drv = find_lea_ref(bt_start, bt_len, s_drv);
     if (!ref_drv) { out->fail_sub = 2; out->fail_aux = 0; return 0; }
     u64 w = (ref_drv > bt_start + 0xa0) ? (ref_drv - 0xa0) : bt_start;
-    u64 hit = scan_first(w, ref_drv - w, store_pat, sizeof(store_pat) / sizeof(store_pat[0]));
-    if (!hit) {
+    u64 anchor = scan_first(w, ref_drv - w, anchor_pat, sizeof(anchor_pat) / sizeof(anchor_pat[0]));
+    if (!anchor) {
         out->fail_sub = 3; out->fail_aux = 0;
         kr_capture_dump(out, w, bt_start, bt_end, 224, 83);
         return 0;
     }
-    u64 ctx_ptr = (hit + 20) + (u64)(s64)rds32(hit + 16);
+    /* The context global store follows the call. On firmware up to 11.00 it is the
+     * next instruction after `test rax, rax`; on 11.50/FW6.72 the compiler inserts an
+     * extra `lea rcx, [rip+...]` / `mov [rcx], rax` pair first, pushing the
+     * `mov [rip+disp32], rax` a few instructions later. Scan a short window past the
+     * call for the first such store rather than assuming a fixed layout. */
+    u64 sw = anchor + 10;
+    u64 send = (sw + 0x28 < ref_drv) ? (sw + 0x28) : ref_drv;
+    u64 hit = (send > sw) ? scan_first(sw, send - sw, store_pat, sizeof(store_pat) / sizeof(store_pat[0])) : 0;
+    if (!hit) {
+        out->fail_sub = 3; out->fail_aux = 1;
+        kr_capture_dump(out, w, bt_start, bt_end, 224, 83);
+        return 0;
+    }
+    u64 ctx_ptr = (hit + 7) + (u64)(s64)rds32(hit + 3);
     if ((ctx_ptr >> 48) != 0xffff) {
         out->fail_sub = 4; out->fail_aux = 0;
         kr_capture_dump(out, (hit > bt_start + 0x20) ? (hit - 0x20) : bt_start, bt_start, bt_end, 128, 84);
